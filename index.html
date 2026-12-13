@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101e2e">
+  <meta name="description" content="A Christmas keepsake for Mom and Dad. Open Libby’s family album and revisit 2026, through five family chapters.">
+  <title>The Story of Us · A gift from Libby</title>
+  <link rel="icon" href="assets/tree.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/cormorant.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/cormorant-italic.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <svg class="symbol-sheet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="tree" viewBox="0 0 40 48"><path d="m20 4-8.3 11.9 5.6-1.1-9.8 12.4 7.3-1.8L5.4 37c5.2.5 9.6-.5 14.6-3.1 5 2.6 9.4 3.6 14.6 3.1l-9.4-11.6 7.3 1.8-9.8-12.4 5.6 1.1Z"/><path d="M20 17v27m-5.5 0h11M13 29l7-4 7 4"/></symbol>
+      <symbol id="gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4.5" rx=".8"/><path d="M5 12.5V21h14v-8.5M12 8v13"/><path d="M12 8C8.4 8 5.8 7.4 5.8 5.3c0-1.5 1-2.4 2.5-2.3C10.6 3.2 12 8 12 8Zm0 0c3.6 0 6.2-.6 6.2-2.7 0-1.5-1-2.4-2.5-2.3C13.4 3.2 12 8 12 8Z"/></symbol>
+      <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+      <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.7-6.5 10-6.5S22 12 22 12s-3.7 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+      <symbol id="eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.4 5.6c.5-.1 1.1-.1 1.6-.1 6.3 0 10 6.5 10 6.5a19 19 0 0 1-3.3 3.9M6.1 6.8A17.4 17.4 0 0 0 2 12s3.7 6.5 10 6.5c1.6 0 3-.4 4.3-1"/></symbol>
+      <symbol id="key" viewBox="0 0 24 24"><circle cx="15.5" cy="8" r="5"/><path d="m12 11.5-8.5 8.6V22h3.6l1.5-1.5v-2.1h2v-2l3.8-3.8"/></symbol>
+      <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13.5.8 4.5 4.5m0-4.5-4.5 4.5"/></symbol>
+      <symbol id="audible" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13-.5a5 5 0 0 1 0 7m2.8-9.7a9 9 0 0 1 0 12.4"/></symbol>
+      <symbol id="heart" viewBox="0 0 26 26"><path d="M12.8 22S2.4 14 3.3 7.9c.6-4.1 5.6-5.5 9.4.1 2.3-6.6 8.9-5.5 9.8-.7 1.1 5.4-9.7 14.7-9.7 14.7Z"/></symbol>
+    </defs>
+  </svg>
+  <header class="masthead" hidden>
+    <a class="brand" href="#story">The Story of Us <span id="position"></span></a>
+    <nav><a href="#chapters">Chapters</a><a href="#timeline">Timeline</a><a href="#letters">Letters</a></nav>
+    <div class="tools">
+      <button id="sound-toggle">Play music</button>
+      <button id="edit" aria-pressed="false">Editor</button>
+      <button data-rewrap>Lock</button>
+    </div>
+    <aside hidden id="editing">Click text or a photograph to change it. Save the HTML in this folder beside assets.
+      <button id="save">Save HTML</button><input type="file" accept="image/*" hidden id="upload">
+    </aside>
+  </header>
+  <main id="gift-gate" aria-label="Open your gift">
+    <form id="unlock-form" novalidate>
+      <label for="family-password">Enter password</label>
+          <div class="password-line">
+            <svg class="icon input-lock" aria-hidden="true"><use href="#lock"/></svg>
+            <input type="password" id="family-password" placeholder="Password" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="password-feedback">
+            <button type="button" id="password-visibility" class="eye-toggle" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#eye"/></svg></button>
+          </div>
+          <p id="password-feedback" class="feedback" role="status"></p>
+          <button class="unwrap-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#gift"/></svg>Unwrap your gift</button>
+    </form>
+  </main>
+
+  <div id="unwrapping" hidden role="dialog" aria-modal="true" aria-label="The Christmas wrapping paper is tearing open">
+    <canvas id="wrapping-paper" aria-hidden="true"></canvas>
+    <button id="skip-animation" type="button">Skip animation</button>
+  </div>
+<main id="album" hidden aria-labelledby="album-title">
+  <section id="story">
+    <p class="label">Christmas 2026 · For Mom &amp; Dad</p>
+    <h1 id="album-title" tabindex="-1">The Story<br><em>of Us</em></h1>
+    <p class="motto" data-text>Every memory, every sacrifice, every little moment.</p>
+    <a href="#chapters">Begin our story ↓</a>
+  </section>
+  <section id="chapters">
+    <p class="label">Our memories</p>
+    <h2>Every chapter begins with you.</h2>
+    <nav class="contents">
+      <a href="#chapter-0">01 · Where It All Began</a>
+      <a href="#chapter-1">02 · The Little Things</a>
+      <a href="#chapter-2">03 · A Father’s Love</a>
+      <a href="#chapter-3">04 · A Mother’s Love</a>
+      <a href="#chapter-4">05 · Our Next Chapter</a>
+    </nav>
+  </section>
+  <section class="chapter al-winter" id="chapter-0">
+    <div class="prints">
+      <figure class="al-view-1" aria-label="Where It All Began, photograph 1">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-2" aria-label="Where It All Began, photograph 2">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-3" aria-label="Where It All Began, photograph 3">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p class="label">Chapter 01</p>
+      <h2>Where It All Began</h2>
+      <p data-text>[Write the story of how our family began. Add a favorite photograph from those early days.]</p>
+      <a href="#chapter-1">Next chapter ↓</a>
+    </div>
+  </section>
+  <section class="chapter al-spring" id="chapter-1">
+    <div class="prints">
+      <figure class="al-view-1" aria-label="The Little Things, photograph 1">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-2" aria-label="The Little Things, photograph 2">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-3" aria-label="The Little Things, photograph 3">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p class="label">Chapter 02</p>
+      <h2>The Little Things</h2>
+      <p data-text>[Tell a story about a childhood memory, a family tradition, or an ordinary day that became extraordinary.]</p>
+      <a href="#chapter-2">Next chapter ↓</a>
+    </div>
+  </section>
+  <section class="chapter al-summer" id="chapter-2">
+    <div class="prints">
+      <figure class="al-view-1" aria-label="A Father’s Love, photograph 1">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-2" aria-label="A Father’s Love, photograph 2">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-3" aria-label="A Father’s Love, photograph 3">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p class="label">Chapter 03</p>
+      <h2>A Father’s Love</h2>
+      <p data-text>[Write about Dad and the lessons he taught you.]</p>
+      <a href="#chapter-3">Next chapter ↓</a>
+    </div>
+  </section>
+  <section class="chapter al-autumn" id="chapter-3">
+    <div class="prints">
+      <figure class="al-view-1" aria-label="A Mother’s Love, photograph 1">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-2" aria-label="A Mother’s Love, photograph 2">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-3" aria-label="A Mother’s Love, photograph 3">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p class="label">Chapter 04</p>
+      <h2>A Mother’s Love</h2>
+      <p data-text>[Write about Mom and the ways she has shown her love.]</p>
+      <a href="#chapter-4">Next chapter ↓</a>
+    </div>
+  </section>
+  <section class="chapter al-winter" id="chapter-4">
+    <div class="prints">
+      <figure class="al-view-1" aria-label="Our Next Chapter, photograph 1">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-2" aria-label="Our Next Chapter, photograph 2">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+      <figure class="al-view-3" aria-label="Our Next Chapter, photograph 3">
+        <div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div>
+        <figcaption>Your family photograph here</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p class="label">Chapter 05</p>
+      <h2>Our Next Chapter</h2>
+      <p data-text>[Reflect on growing up, faith, gratitude, and the memories still to come.]</p>
+      <a href="#timeline">Continue to our timeline ↓</a>
+    </div>
+  </section>
+  <blockquote>Some moments become memories.<br>Others become who we are.</blockquote>
+  <section id="timeline">
+    <p class="label">Through the years</p>
+    <h2>Our journey</h2>
+    <ol>
+      <li><h3>The beginning</h3><p data-text>[Our first family memory]</p></li>
+      <li><h3>Childhood</h3><p data-text>[A favorite milestone]</p></li>
+      <li><h3>2026</h3><p data-text>[A new chapter in our lives]</p></li>
+    </ol>
+  </section>
+  <blockquote>For everything you have given me.</blockquote>
+  <section id="letters">
+    <p class="label">From my heart</p>
+    <h2>To the two who raised me.</h2>
+    <div class="letters">
+      <details>
+        <summary>For Mom<small>Open your letter</small></summary>
+        <p data-text>Dear Mom,
+
+I hope you know how often I catch myself wanting to tell you about my day. Sometimes it’s big news, but most of the time it’s something small that only you would find funny. I love that I get to share those little things with you.
+
+Merry Christmas. I love you.
+Libby</p>
+      </details>
+      <details>
+        <summary>For Dad<small>Open your letter</small></summary>
+        <p data-text>Dear Dad,
+
+The older I get, the more I notice the quiet ways you’ve looked out for me. I wish I’d said thank you more often in the moment. I’m saying it now, for all the times you showed up and made things feel a little more possible.
+
+Merry Christmas. I love you.
+Libby</p>
+      </details>
+    </div>
+  </section>
+  <footer>
+    <p>Our story isn't finished yet.</p>
+    <h2>To be continued.</h2>
+    <p class="label">Made with love · Christmas 2026</p>
+  </footer>
+</main>
+</body>
+</html>
