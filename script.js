@@ -123,13 +123,31 @@ window.addEventListener("resize", updateChapter);
 const editor = byId("edit");
 const upload = byId("upload");
 const photographs = [...album.querySelectorAll("figure")];
-const editable = [...album.querySelectorAll("[data-text]")];
+const textFields = "h1 span, h1 em, h2, h3, p, blockquote, figcaption, summary span, summary small, a";
+const editable = [...album.querySelectorAll(textFields)];
+const contents = [...album.querySelectorAll(".contents a")];
+for (const field of editable) {
+  field.setAttribute("data-write", "");
+  field.addEventListener("click", event => {
+    if (field.isContentEditable && field.closest("a, summary")) event.preventDefault();
+  });
+  field.addEventListener("input", () => {
+    if (field.matches(".copy h2")) {
+      const index = chapters.indexOf(field.closest(".chapter"));
+      contents[index].textContent = String(index + 1).padStart(2,"0") + " · " + field.textContent;
+    }
+    if (field.closest("h1")) {
+      masthead.querySelector(".brand").firstChild.nodeValue = byId("album-title").innerText.replace(/\s+/g, " ") + " ";
+    }
+  });
+}
 const original = document.documentElement.cloneNode(true);
 let selectedPhoto;
 function setEditing(enabled) {
   editor.setAttribute("aria-pressed", String(enabled));
   editor.textContent = enabled ? "Done" : "Editor";
   byId("editing").hidden = !enabled;
+  for (const letter of album.querySelectorAll("details")) letter.open = enabled;
   for (const item of editable) {
     if (enabled) item.contentEditable = "plaintext-only";
     else item.removeAttribute("contenteditable");
@@ -146,12 +164,14 @@ function setEditing(enabled) {
 }
 editor.onclick = () => setEditing(byId("editing").hidden);
 for (const photo of photographs) {
-  photo.onclick = () => {
+  photo.onclick = event => {
+    if (event.target.closest("figcaption")) return;
     if (byId("editing").hidden) return;
     selectedPhoto = photo;
     upload.click();
   };
   photo.onkeydown = event => {
+    if (event.target !== photo) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       photo.click();
@@ -175,7 +195,9 @@ upload.onchange = async () => {
     canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
     image.src = canvas.toDataURL("image/jpeg", .9);
     image.alt = target.getAttribute("aria-label");
-    target.replaceChildren(image);
+    const caption = target.querySelector("figcaption");
+    if (caption.textContent === "Your family photograph here") caption.textContent = "";
+    target.replaceChildren(image, caption);
   } catch {
     alert("This photo could not be opened. Try a JPEG or PNG.");
   } finally {
@@ -187,12 +209,16 @@ upload.onchange = async () => {
 byId("save").onclick = () => {
   // Export a locked, clean copy containing only the personalizations.
   const copy = original.cloneNode(true);
-  copy.querySelectorAll("[data-text]").forEach((item,index) => {
-    item.textContent = editable[index].innerText;
+  copy.querySelector(".brand").firstChild.nodeValue = masthead.querySelector(".brand").firstChild.nodeValue;
+  copy.querySelectorAll("#album [data-write]").forEach((item,index) => {
+    const field = editable[index];
+    // Use the source text to preserve capitalization in uppercased labels.
+    const text = field.childElementCount ? field.innerText : field.textContent;
+    item.textContent = text.replace(/\n{3,}/g, "\n\n");
   });
   copy.querySelectorAll("figure").forEach((item,index) => {
     const image = photographs[index].querySelector("img");
-    if (image) item.replaceChildren(image.cloneNode());
+    if (image) item.replaceChildren(image.cloneNode(), item.querySelector("figcaption"));
   });
   const file = new Blob(["<!doctype html>\n",copy.outerHTML], {type:"text/html"});
   const link = document.createElement("a");
