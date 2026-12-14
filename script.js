@@ -50,6 +50,7 @@ function showAlbum() {
   window.scrollTo({top: 0, behavior: "instant"});
   byId("album-title").focus({preventScroll: true});
   updateChapter();
+  startReveals();
 }
 
 form.addEventListener("submit", (event) => {
@@ -94,10 +95,11 @@ scene.addEventListener("keydown", (event) => {
 });
 
 masthead.querySelector("[data-rewrap]").addEventListener("click", () => {
+  album.hidden = true;
   setEditing(false);
   setMusic(false);
   album.querySelectorAll("details").forEach(letter => letter.open = false);
-  album.hidden = true;
+  stopReveals();
   form.reset();
   feedback.textContent = "";
   password.removeAttribute("aria-invalid");
@@ -109,6 +111,45 @@ masthead.querySelector("[data-rewrap]").addEventListener("click", () => {
   }
   window.scrollTo({top: 0, behavior: "instant"});
   password.focus({preventScroll: true});
+});
+
+// Each piece enters once per opening. Leave content readable without animation support.
+const revealItems = album.querySelectorAll(
+  "#chapters > :is(p,h2), .contents a, .prints figure, .copy > *, blockquote, " +
+  "#timeline > :is(p,h2), #timeline li, #letters > :is(p,h2), .letters details, footer > *"
+);
+let revealObserver;
+function stopReveals() {
+  revealObserver?.disconnect();
+  revealObserver = null;
+  album.classList.remove("reading");
+  for (const item of revealItems) item.classList.remove("waiting", "arrived");
+}
+
+function startReveals() {
+  if (album.hidden || reducedMotion.matches || album.classList.contains("editing") ||
+      !("IntersectionObserver" in window) || revealObserver) return;
+
+  album.classList.add("reading");
+  revealObserver = new IntersectionObserver((entries, observer) => {
+    if (observer !== revealObserver) return;
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const item = entry.target;
+      observer.unobserve(item);
+      item.classList.remove("waiting");
+      item.classList.add("arrived");
+    }
+  }, {rootMargin: "0px 0px -5% 0px"});
+  for (const item of revealItems) {
+    if (item.getBoundingClientRect().top < window.innerHeight * .9) continue;
+    item.classList.add("waiting");
+    revealObserver.observe(item);
+  }
+}
+reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches) stopReveals();
+  else if (scene.hidden) startReveals();
 });
 
 const chapters = [...album.querySelectorAll(".chapter")];
@@ -144,6 +185,9 @@ for (const field of editable) {
 const original = document.documentElement.cloneNode(true);
 let selectedPhoto;
 function setEditing(enabled) {
+  album.classList.toggle("editing", enabled);
+  if (enabled) stopReveals();
+  else startReveals();
   editor.setAttribute("aria-pressed", String(enabled));
   editor.textContent = enabled ? "Done" : "Editor";
   byId("editing").hidden = !enabled;

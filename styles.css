@@ -164,12 +164,49 @@ details p {font:500 1.4rem/1.45 var(--serif);text-align:left;margin:0;padding:0 
 footer {border-top:1px solid var(--line)}
 [contenteditable],.prints figure[role=button] {outline:1px dashed #bc9351;outline-offset:5px;cursor:text;min-height:1em}
 .prints figure[role=button] {cursor:pointer}
-@keyframes arrival {from {opacity:.2;translate:0 24px} to {opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:no-preference){
-  @supports(animation-timeline:view()){
-    .chapter,.letters,#timeline li {animation:arrival linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+@keyframes arrival {
+  from {opacity:0;translate:0 24px}
+  to {opacity:1;translate:0 0}
+}
+@keyframes starlight {
+  from {opacity:.35;translate:0 4px}
+  to {opacity:.9;translate:0 -9px}
+}
+@keyframes settle {
+  from {scale:1.06}
+  to {scale:1}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #album.reading .waiting:not(:focus-within) {opacity:0}
+  #album.reading .arrived:not(:focus-within) {
+    animation:arrival .85s cubic-bezier(.2,.65,.25,1) var(--delay,0ms) backwards;
   }
-  details[open] p {animation:arrival .45s ease}
+  :is(.copy,.contents,.prints,.letters,footer,#timeline ol) > :nth-child(2) {--delay:90ms}
+  :is(.copy,.contents,.prints,footer,#timeline ol) > :nth-child(3) {--delay:170ms}
+  :is(.copy,.contents) > :nth-child(4) {--delay:230ms}
+  .contents > :nth-child(5) {--delay:290ms}
+  #album.reading figure.arrived img {animation:settle 1.6s ease-out}
+  #album:not(.editing) details[open] p {animation:arrival .5s ease-out}
+  #album:not(.editing) #story::after {
+    content:"";position:absolute;inset:7%;pointer-events:none;
+    background:
+      radial-gradient(circle at 9% 22%,#ffe6aa 1px,transparent 2px),
+      radial-gradient(circle at 25% 8%,#e1bd76 1px,transparent 2px),
+      radial-gradient(circle at 83% 17%,#f6d794 1.5px,transparent 3px),
+      radial-gradient(circle at 94% 62%,#fff1be 1px,transparent 2px),
+      radial-gradient(circle at 76% 88%,#edd49d 1px,transparent 2px),
+      radial-gradient(circle at 12% 77%,#fff1be 1.5px,transparent 3px);
+    animation:starlight 4s ease-in-out infinite alternate;
+  }
+  #album:not(.editing) #timeline li.arrived::before {
+    animation:starlight 3s ease-in-out var(--delay,0ms) infinite alternate;
+  }
+  #album:not(.editing) :is(.prints figure,details,a) {transition:transform .35s ease,box-shadow .35s ease,color .25s ease}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #album:not(.editing) .prints figure:hover {transform:translateY(-5px) rotate(.4deg);box-shadow:0 18px 32px #0007}
+  #album:not(.editing) details:not([open]):hover {transform:translateY(-5px)}
+  #album:not(.editing) a:hover {transform:translateY(-2px)}
 }
 @media(max-width:950px){
   .masthead {gap:8px 16px;padding:10px 4%}
