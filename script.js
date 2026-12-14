@@ -37,6 +37,7 @@ password.addEventListener("input", () => {
 });
 
 function showAlbum() {
+  form.dispatchEvent(new Event("giftready"));
   cancelPaperTear?.();
   cancelPaperTear = null;
   scene.hidden = true;
@@ -57,13 +58,14 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!scene.hidden || gate.hidden) return;
   const answer = password.value.trim().toLowerCase();
-  if (answer !== FAMILY_PASSWORD.trim().toLowerCase()) {
+  if (answer !== (form.dataset.key || FAMILY_PASSWORD).trim().toLowerCase()) {
     feedback.textContent = answer ? "That’s not quite it. Please try again." : "Enter the family password to open your gift.";
     password.setAttribute("aria-invalid", "true");
     password.focus();
     return;
   }
   setMusic(true);
+  form.dispatchEvent(new Event("giftopen"));
   if (reducedMotion.matches) {
     showAlbum();
     return;
@@ -115,7 +117,7 @@ masthead.querySelector("[data-rewrap]").addEventListener("click", () => {
 
 // Each piece enters once per opening. Leave content readable without animation support.
 const revealItems = album.querySelectorAll(
-  "#chapters > :is(p,h2), .contents a, .prints figure, .copy > *, blockquote, " +
+  "#dedication article, #tree-memories > div:first-child, .evergreen, #chapters > :is(p,h2), .contents a, .prints figure, .copy > *, blockquote, " +
   "#timeline > :is(p,h2), #timeline li, #letters > :is(p,h2), .letters details, footer > *"
 );
 let revealObserver;
@@ -186,6 +188,7 @@ const original = document.documentElement.cloneNode(true);
 let selectedPhoto;
 function setEditing(enabled) {
   album.classList.toggle("editing", enabled);
+  album.dispatchEvent(new Event("editmode"));
   if (enabled) stopReveals();
   else startReveals();
   editor.setAttribute("aria-pressed", String(enabled));
@@ -209,8 +212,14 @@ function setEditing(enabled) {
 editor.onclick = () => setEditing(byId("editing").hidden);
 for (const photo of photographs) {
   photo.onclick = event => {
-    if (event.target.closest("figcaption")) return;
-    if (byId("editing").hidden) return;
+    if (byId("editing").hidden) {
+      if (photo.querySelector(".back")) {
+        photo.classList.toggle("flipped");
+        photo.setAttribute("aria-pressed", String(photo.classList.contains("flipped")));
+      }
+      return;
+    }
+    if (event.target.closest("figcaption, .back")) return;
     selectedPhoto = photo;
     upload.click();
   };
@@ -240,8 +249,10 @@ upload.onchange = async () => {
     image.src = canvas.toDataURL("image/jpeg", .9);
     image.alt = target.getAttribute("aria-label");
     const caption = target.querySelector("figcaption");
-    if (caption.textContent === "Your family photograph here") caption.textContent = "";
-    target.replaceChildren(image, caption);
+    if (caption && (caption.textContent === "Your family photograph here" ||
+        caption.textContent === target.getAttribute("aria-label"))) caption.textContent = "";
+    const frame = target.querySelector(".front") || target;
+    frame.replaceChildren(image, caption || document.createElement("figcaption"));
   } catch {
     alert("This photo could not be opened. Try a JPEG or PNG.");
   } finally {
@@ -262,12 +273,16 @@ byId("save").onclick = () => {
   });
   copy.querySelectorAll("figure").forEach((item,index) => {
     const image = photographs[index].querySelector("img");
-    if (image) item.replaceChildren(image.cloneNode(), item.querySelector("figcaption"));
+    if (image) {
+      const frame = item.querySelector(".front") || item;
+      frame.replaceChildren(image.cloneNode(), item.querySelector("figcaption") || document.createElement("figcaption"));
+    }
   });
+  document.dispatchEvent(new CustomEvent("giftcopy", {detail:copy}));
   const file = new Blob(["<!doctype html>\n",copy.outerHTML], {type:"text/html"});
   const link = document.createElement("a");
   link.href = URL.createObjectURL(file);
-  link.download = "The Story of Us.html";
+  link.download = form.dataset.key ? "Our Christmas Gift.html" : "The Story of Us.html";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href),30000);
 };
@@ -275,6 +290,7 @@ byId("save").onclick = () => {
 // Slow, overlapping chords with a quiet bell melody. All notes are generated offline.
 const music = byId("sound-toggle");
 let audio;
+let musicOutput;
 let timer;
 let playing = false;
 let bar = 0;
@@ -291,17 +307,26 @@ function note(pitch,start,length,volume,attack) {
   gain.gain.setValueAtTime(0,start);
   gain.gain.linearRampToValueAtTime(volume,start + attack);
   gain.gain.exponentialRampToValueAtTime(.0001,start + length);
-  wave.connect(gain).connect(audio.destination);
+  wave.connect(gain).connect(musicOutput || audio.destination);
   wave.start(start);
   wave.stop(start + length);
+}
+function piano(pitch, start, duration, level) {
+  // A fast hammer attack and progressively shorter upper partials.
+  note(pitch,start,duration,level,.012);
+  note(pitch+12,start,duration*.52,level*.27,.009);
+  note(pitch+19,start,duration*.22,level*.09,.006);
 }
 function playBar() {
   const chord = harmony[bar];
   const now = audio.currentTime;
-  chord.slice(0,4).forEach((pitch,i) => note(pitch,now+i*.17,10,.046,1.65));
+  chord.slice(0,4).forEach((pitch,i) => {
+    note(pitch,now+i*.17,10,.024,1.65);
+    piano(pitch,now+i*.45,5.5,.043);
+  });
   chord.slice(4).forEach((pitch,i) => {
     const start = now + 1 + i*2.55;
-    note(pitch,start,4.8,.043,.028);
+    piano(pitch,start,4.8,.044);
     note(pitch+12,start,2,.008,.015);
     note(pitch,start+.46,3,.009,.03);
   });
@@ -313,6 +338,11 @@ async function syncMusic() {
   try {
     if (playing && !document.hidden) {
       audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (!musicOutput) {
+        musicOutput = audio.createGain();
+        musicOutput.gain.value = Number(form.dataset.volume || 55) / 55;
+        musicOutput.connect(audio.destination);
+      }
       await audio.resume();
       clearTimeout(timer);
       if (playing && !document.hidden && audio.state === "running") playBar();

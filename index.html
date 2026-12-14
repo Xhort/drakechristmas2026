@@ -11,8 +11,10 @@
   <link rel="preload" href="assets/cormorant-italic.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
+  <link rel="stylesheet" href="gift.css">
+  <script src="gift.js" defer></script>
 </head>
-<body>
+<body class="keepsake">
   <svg class="symbol-sheet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <symbol id="tree" viewBox="0 0 40 48"><path d="m20 4-8.3 11.9 5.6-1.1-9.8 12.4 7.3-1.8L5.4 37c5.2.5 9.6-.5 14.6-3.1 5 2.6 9.4 3.6 14.6 3.1l-9.4-11.6 7.3 1.8-9.8-12.4 5.6 1.1Z"/><path d="M20 17v27m-5.5 0h11M13 29l7-4 7 4"/></symbol>
@@ -23,23 +25,48 @@
       <symbol id="key" viewBox="0 0 24 24"><circle cx="15.5" cy="8" r="5"/><path d="m12 11.5-8.5 8.6V22h3.6l1.5-1.5v-2.1h2v-2l3.8-3.8"/></symbol>
       <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13.5.8 4.5 4.5m0-4.5-4.5 4.5"/></symbol>
       <symbol id="audible" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13-.5a5 5 0 0 1 0 7m2.8-9.7a9 9 0 0 1 0 12.4"/></symbol>
-      <symbol id="heart" viewBox="0 0 26 26"><path d="M12.8 22S2.4 14 3.3 7.9c.6-4.1 5.6-5.5 9.4.1 2.3-6.6 8.9-5.5 9.8-.7 1.1 5.4-9.7 14.7-9.7 14.7Z"/></symbol>
+      <symbol id="heart-icon" viewBox="0 0 26 26"><path d="M12.8 22S2.4 14 3.3 7.9c.6-4.1 5.6-5.5 9.4.1 2.3-6.6 8.9-5.5 9.8-.7 1.1 5.4-9.7 14.7-9.7 14.7Z"/></symbol>
     </defs>
   </svg>
   <header class="masthead" hidden>
     <a class="brand" href="#story">The Story of Us <span id="position"></span></a>
-    <nav><a href="#chapters">Chapters</a><a href="#timeline">Timeline</a><a href="#letters">Letters</a></nav>
+    <nav><a href="#chapters">Chapters</a><a href="#timeline">Timeline</a><a href="#tree-memories">Tree</a><a href="#letters">Letters</a></nav>
     <div class="tools">
       <button id="sound-toggle">Play music</button>
       <button id="edit" aria-pressed="false">Editor</button>
       <button data-rewrap>Lock</button>
     </div>
-    <aside hidden id="editing"><span>Click outlined text to edit. Press Enter twice for a new paragraph. Save the copy beside index.html.</span>
-      <button id="save">Save HTML</button><input type="file" accept="image/*" hidden id="upload">
+    <aside hidden id="editing"><span>Edit outlined text and photo backs. Click a picture to replace it. Save the copy beside index.html.</span>
+      <button id="customize">Gift settings</button><button id="save">Save HTML</button><input type="file" accept="image/*" hidden id="upload">
     </aside>
+    <div id="progress" aria-hidden="true"></div>
   </header>
+  <dialog id="preferences">
+    <form method="dialog">
+      <h2>Gift settings</h2>
+      <label>Recipient<input data-target="recipient" required></label>
+      <label>Signature<input data-target="sender" required></label>
+      <label>Occasion<input data-target="occasion" required></label>
+      <label>Gift password<input id="new-key" required pattern=".*\S.*" autocomplete="off"></label>
+      <label>Music volume<input id="volume" type="range" min="0" max="100" value="55"></label>
+      <label><input type="checkbox" id="snow" checked> Falling snow</label>
+      <label><input type="checkbox" id="lights" checked> Warm lights</label>
+      <label><input type="checkbox" id="rip" checked> Paper sound</label>
+      <label>Voice message<input type="file" id="recording" accept="audio/*"></label>
+      <button type="button" id="remove-audio">Remove recording</button>
+      <p id="audio-status" role="status"></p>
+      <button id="apply">Apply settings</button>
+      <button type="button" id="cancel-settings">Cancel</button>
+    </form>
+  </dialog>
   <main id="gift-gate" aria-label="Open your gift">
-    <form id="unlock-form" novalidate>
+    <form data-key="christmas2026" id="unlock-form" novalidate>
+      <img class="bow" src="assets/bow.webp" alt="">
+      <div class="tag-copy">
+        <strong id="recipient">To Mom &amp; Dad</strong>
+        <span id="sender">From Libby</span>
+        <span id="occasion">Christmas morning · 2026</span>
+      </div>
       <label for="family-password">Enter password</label>
           <div class="password-line">
             <svg class="icon input-lock" aria-hidden="true"><use href="#lock"/></svg>
@@ -60,7 +87,23 @@
     <p class="label">Christmas 2026 · For Mom &amp; Dad</p>
     <h1 id="album-title" tabindex="-1"><span>The Story</span><br><em>of Us</em></h1>
     <p class="motto" data-text>Every memory, every sacrifice, every little moment.</p>
-    <a href="#chapters">Begin our story ↓</a>
+    <a href="#dedication">Begin our story ↓</a>
+  </section>
+  <section id="dedication">
+    <article class="stationery">
+      <p>Mom &amp; Dad,</p>
+      <p>I spent a lot of time wondering what I could give the two people who have given me everything.</p>
+      <p>Then I started looking through our photos. I kept stopping at the little moments, the ones I wish I could step back into for just a minute.</p>
+      <p>So this Christmas, I made a place where we can come back to them together.</p>
+      <p>With love, Libby ♡</p>
+      <div id="voice" hidden><p>A message from me</p><audio controls preload="metadata"></audio></div>
+    </article>
+    <button id="heart" aria-expanded="false" aria-controls="childhood" aria-label="Reveal a childhood memory">♥</button>
+    <div id="childhood" class="prints al-spring" hidden><figure aria-label="A childhood photograph"><div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div><figcaption>A childhood photograph</figcaption></figure></div>
   </section>
   <section id="chapters">
     <p class="label">Our memories</p>
@@ -75,30 +118,30 @@
   </section>
   <section class="chapter al-winter" id="chapter-0">
     <div class="prints">
-      <figure class="al-view-1" aria-label="Where It All Began, photograph 1">
+      <figure class="al-view-1" aria-label="Where It All Began, photograph 1"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-2" aria-label="Where It All Began, photograph 2">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-2" aria-label="Where It All Began, photograph 2"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-3" aria-label="Where It All Began, photograph 3">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-3" aria-label="Where It All Began, photograph 3"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
     </div>
     <div class="copy">
       <p class="label">Chapter 01</p>
@@ -109,30 +152,30 @@
   </section>
   <section class="chapter al-spring" id="chapter-1">
     <div class="prints">
-      <figure class="al-view-1" aria-label="The Little Things, photograph 1">
+      <figure class="al-view-1" aria-label="The Little Things, photograph 1"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-2" aria-label="The Little Things, photograph 2">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-2" aria-label="The Little Things, photograph 2"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-3" aria-label="The Little Things, photograph 3">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-3" aria-label="The Little Things, photograph 3"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
     </div>
     <div class="copy">
       <p class="label">Chapter 02</p>
@@ -143,30 +186,30 @@
   </section>
   <section class="chapter al-summer" id="chapter-2">
     <div class="prints">
-      <figure class="al-view-1" aria-label="A Father’s Love, photograph 1">
+      <figure class="al-view-1" aria-label="A Father’s Love, photograph 1"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-2" aria-label="A Father’s Love, photograph 2">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-2" aria-label="A Father’s Love, photograph 2"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-3" aria-label="A Father’s Love, photograph 3">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-3" aria-label="A Father’s Love, photograph 3"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
     </div>
     <div class="copy">
       <p class="label">Chapter 03</p>
@@ -177,30 +220,30 @@
   </section>
   <section class="chapter al-autumn" id="chapter-3">
     <div class="prints">
-      <figure class="al-view-1" aria-label="A Mother’s Love, photograph 1">
+      <figure class="al-view-1" aria-label="A Mother’s Love, photograph 1"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-2" aria-label="A Mother’s Love, photograph 2">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-2" aria-label="A Mother’s Love, photograph 2"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-3" aria-label="A Mother’s Love, photograph 3">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-3" aria-label="A Mother’s Love, photograph 3"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
     </div>
     <div class="copy">
       <p class="label">Chapter 04</p>
@@ -211,30 +254,30 @@
   </section>
   <section class="chapter al-winter" id="chapter-4">
     <div class="prints">
-      <figure class="al-view-1" aria-label="Our Next Chapter, photograph 1">
+      <figure class="al-view-1" aria-label="Our Next Chapter, photograph 1"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-2" aria-label="Our Next Chapter, photograph 2">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-2" aria-label="Our Next Chapter, photograph 2"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
-      <figure class="al-view-3" aria-label="Our Next Chapter, photograph 3">
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
+      <figure class="al-view-3" aria-label="Our Next Chapter, photograph 3"><div class="front">
         <div class="al-art" aria-hidden="true">
                 <span class="al-sun"></span><span class="al-cloud"></span>
                 <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
                 <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
               </div>
         <figcaption>Your family photograph here</figcaption>
-      </figure>
+      </div><p class="back">[Write the memory behind this photograph.]</p></figure>
     </div>
     <div class="copy">
       <p class="label">Chapter 05</p>
@@ -253,6 +296,47 @@ Others become who we are.</blockquote>
       <li><h3>Childhood</h3><p data-text>[A favorite milestone]</p></li>
       <li><h3>2026</h3><p data-text>[A new chapter in our lives]</p></li>
     </ol>
+  </section>
+  <section id="tree-memories">
+    <div><p class="label">Our memory tree</p>
+      <h2>A little piece of home.</h2>
+      <p>Choose a golden ornament to open a memory.</p>
+    </div>
+    <div class="evergreen">
+      <img src="assets/evergreen.webp" alt="A Christmas tree lit with golden lights">
+      <button aria-label="Memory 1" aria-controls="memory-0" aria-pressed="false">✦</button>
+      <button aria-label="Memory 2" aria-controls="memory-1" aria-pressed="false">✦</button>
+      <button aria-label="Memory 3" aria-controls="memory-2" aria-pressed="false">✦</button>
+      <button aria-label="Memory 4" aria-controls="memory-3" aria-pressed="false">✦</button>
+      <button aria-label="Memory 5" aria-controls="memory-4" aria-pressed="false">✦</button>
+    </div>
+    <div class="tree-pages">
+      <article hidden class="prints al-winter" id="memory-0"><figure aria-label="Ornament photograph 1"><div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div><figcaption>Ornament photograph 1</figcaption></figure><p>A holiday tradition I love</p></article>
+      <article hidden class="prints al-winter" id="memory-1"><figure aria-label="Ornament photograph 2"><div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div><figcaption>Ornament photograph 2</figcaption></figure><p>A day I wish we could repeat</p></article>
+      <article hidden class="prints al-winter" id="memory-2"><figure aria-label="Ornament photograph 3"><div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div><figcaption>Ornament photograph 3</figcaption></figure><p>Something Dad taught me</p></article>
+      <article hidden class="prints al-winter" id="memory-3"><figure aria-label="Ornament photograph 4"><div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div><figcaption>Ornament photograph 4</figcaption></figure><p>A little reminder of Mom</p></article>
+      <article hidden class="prints al-winter" id="memory-4"><figure aria-label="Ornament photograph 5"><div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div><figcaption>Ornament photograph 5</figcaption></figure><p>A favorite moment from 2026</p></article>
+    </div>
   </section>
   <blockquote>For everything you have given me.</blockquote>
   <section id="letters">
@@ -279,10 +363,20 @@ Libby</p>
       </details>
     </div>
   </section>
-  <footer>
-    <p>Our story isn't finished yet.</p>
-    <h2>To be continued.</h2>
-    <p class="label">Made with love · Christmas 2026</p>
+  <footer id="finale">
+    <div class="prints al-winter"><figure aria-label="Our family photograph"><div class="al-art" aria-hidden="true">
+                <span class="al-sun"></span><span class="al-cloud"></span>
+                <span class="al-ridge"></span><span class="al-slope"></span><span class="al-ground"></span>
+                <span class="al-subject"></span><span class="al-subject al-subject-near"></span>
+              </div><figcaption>Our family photograph</figcaption></figure></div>
+    <div class="farewell">
+      <p>If I could choose my family in every lifetime, I would choose you both.</p>
+      <h2>Merry Christmas, Mom &amp; Dad.</h2>
+      <p>Forever your little girl,</p>
+      <p class="signature">Libby</p>
+      <a href="#story" id="replay">Replay our story</a>
+      <p class="label">Made with love · Christmas 2026</p>
+    </div>
   </footer>
 </main>
 </body>
