@@ -92,9 +92,9 @@
 .chapter .al-view-2 {--tape:3%;--angle:-24deg}
 .chapter .al-view-3 {--tape:62%;--angle:19deg}
 #chapter-0 .front {filter:sepia(.24)}
-#chapter-0 .al-view-1 {--x:4%;--y:5%;--w:76%;--ratio:1.38;--tilt:-6deg}
-#chapter-0 .al-view-2 {--x:12%;--y:58%;--w:44%;--ratio:1.18;--tilt:7deg}
-#chapter-0 .al-view-3 {--x:56%;--y:42%;--w:41%;--ratio:.78;--tilt:5deg}
+.chapter .al-view-1 {--x:4%;--y:5%;--w:76%;--ratio:1.38;--tilt:-6deg}
+.chapter .al-view-2 {--x:12%;--y:58%;--w:44%;--ratio:1.18;--tilt:7deg}
+.chapter .al-view-3 {--x:56%;--y:42%;--w:41%;--ratio:.78;--tilt:5deg}
 #chapter-1 .al-view-1 {--x:33%;--y:4%;--w:61%;--ratio:1.08;--tilt:7deg}
 #chapter-1 .al-view-2 {--x:2%;--y:27%;--w:43%;--ratio:.79;--tilt:-8deg}
 #chapter-1 .al-view-3 {--x:46%;--y:59%;--w:48%;--ratio:1.18;--tilt:-4deg}
