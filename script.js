@@ -1,6 +1,6 @@
 "use strict";
 
-// Personalize the family puzzle here. The album and its photo captions are in index.html.
+// Personalize the family puzzle here. The album and its photo notes are in index.html.
 // This client-side password is part of the unwrapping experience. Source files are readable.
 const FAMILY_PASSWORD = "christmas2026";
 
@@ -252,7 +252,7 @@ upload.onchange = async () => {
     if (caption && (caption.textContent === "Your family photograph here" ||
         caption.textContent === target.getAttribute("aria-label"))) caption.textContent = "";
     const frame = target.querySelector(".front") || target;
-    frame.replaceChildren(image, caption || document.createElement("figcaption"));
+    frame.replaceChildren(image, ...(caption ? [caption] : []));
   } catch {
     alert("This photo could not be opened. Try a JPEG or PNG.");
   } finally {
@@ -275,7 +275,8 @@ byId("save").onclick = () => {
     const image = photographs[index].querySelector("img");
     if (image) {
       const frame = item.querySelector(".front") || item;
-      frame.replaceChildren(image.cloneNode(), item.querySelector("figcaption") || document.createElement("figcaption"));
+      const caption = item.querySelector("figcaption");
+      frame.replaceChildren(image.cloneNode(), ...(caption ? [caption] : []));
     }
   });
   document.dispatchEvent(new CustomEvent("giftcopy", {detail:copy}));
